@@ -1,0 +1,63 @@
+name: Build ED-STAT APK and Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Initialize Android platform files cleanly
+        run: |
+          mkdir -p _backup
+          cp -r lib assets pubspec.yaml _backup/
+          flutter create --org com.fjanuto --project-name ed_stat --platforms=android .
+          rm -rf lib assets test
+          cp -r _backup/lib _backup/assets _backup/pubspec.yaml .
+          rm -rf _backup
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts
+            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/g' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
+            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 35/g' android/app/build.gradle
+          fi
+      - run: flutter pub get
+      - run: flutter build apk --release --no-tree-shake-icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ED-STAT-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Initialize Windows platform files cleanly
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path _backup
+          Copy-Item -Recurse -Force lib, assets, pubspec.yaml _backup/
+          flutter create --org com.fjanuto --project-name ed_stat --platforms=windows .
+          Remove-Item -Recurse -Force lib, assets, test
+          Copy-Item -Recurse -Force _backup/lib, _backup/assets, _backup/pubspec.yaml .
+          Remove-Item -Recurse -Force _backup
+      - run: flutter pub get
+      - run: flutter build windows --release --no-tree-shake-icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ED-STAT-Windows-EXE
+          path: build/windows/x64/runner/Release/
