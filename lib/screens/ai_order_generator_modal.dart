@@ -63,17 +63,17 @@ class _AiOrderGeneratorModalState extends State<AiOrderGeneratorModal> {
         children: [
           const Row(
             children: [
-              Icon(Icons.verified_user, color: ClinicalColors.normalGreen),
+              Icon(Icons.verified_user_outlined, color: ClinicalColors.normalGreen),
               SizedBox(width: 8),
               Text(
                 'Reference-Grounded Order Generator',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ],
           ),
           const SizedBox(height: 6),
           const Text(
-            'Pulls strictly from your uploaded Gemini Notes (.md / .txt) to prevent hallucination.',
+            'Pulls strictly from your uploaded PDFs & Gemini Notes (.pdf, .md, .txt).',
             style: TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 14),
@@ -82,7 +82,6 @@ class _AiOrderGeneratorModalState extends State<AiOrderGeneratorModal> {
             decoration: const InputDecoration(
               labelText: 'Diagnosis / Clinical Impression',
               hintText: 'e.g., Acute STEMI, Pediatric Status Epilepticus',
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 10),
@@ -91,7 +90,6 @@ class _AiOrderGeneratorModalState extends State<AiOrderGeneratorModal> {
             obscureText: true,
             decoration: const InputDecoration(
               labelText: 'Gemini API Key (Saved Locally)',
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
@@ -100,7 +98,7 @@ class _AiOrderGeneratorModalState extends State<AiOrderGeneratorModal> {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: ClinicalColors.normalGreen,
-                foregroundColor: ClinicalColors.pureWhite,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: _isGenerating ? null : _generate,
@@ -109,7 +107,7 @@ class _AiOrderGeneratorModalState extends State<AiOrderGeneratorModal> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: ClinicalColors.pureWhite),
+                          strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.auto_awesome),
               label: Text(_isGenerating

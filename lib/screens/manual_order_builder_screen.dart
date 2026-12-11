@@ -42,54 +42,85 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
   late TextEditingController _wofCtrl;
   late TextEditingController _referCtrl;
 
+  final _manualLabCtrl = TextEditingController();
   final _quickFreeTypeCtrl = TextEditingController();
-  String _quickTargetSection = 'EMERGENCY / STAT Meds';
+  String _quickTargetSection = 'STAT Medications';
 
   List<CustomMedication> _refMeds = [];
   bool _isEmergency = true;
 
-  final List<String> _airwayPresets = [
-    '[NORMAL] Patent, self-maintained, no stridor/secretions',
-    '[EMERGENCY] Patent with airway adjunct (OPA/NPA)',
-    '[EMERGENCY] Endotracheal tube in place, confirmed bilateral breath sounds',
-    '[EMERGENCY] Threatened airway / stridor — prepare for RSI',
+  // One-tap multi-select checkbox options (sync directly with editable text fields)
+  final List<String> _airwayOptions = [
+    'Patent, self-maintained',
+    'No stridor or secretions',
+    'OPA / NPA in place',
+    'ETT in place, equal breath sounds',
+    'Threatened airway / stridor',
   ];
 
-  final List<String> _breathingPresets = [
-    '[NORMAL] Symmetrical chest expansion, clear breath sounds, SpO2 >= 95% on Room Air',
-    '[EMERGENCY] Tachypneic, bibasilar crackles/rales, SpO2 ___%',
-    '[EMERGENCY] Tachypneic, diffuse wheezing / prolonged expiration, SpO2 ___%',
-    '[EMERGENCY] Subcostal/intercostal retractions, decreased breath sounds, SpO2 ___%',
+  final List<String> _breathingOptions = [
+    'Symmetrical chest expansion',
+    'Clear breath sounds',
+    'SpO2 >= 95% on Room Air',
+    'Tachypneic',
+    'Bibasilar crackles / rales',
+    'Diffuse wheezing',
+    'Subcostal / intercostal retractions',
   ];
 
-  final List<String> _circPresets = [
-    '[NORMAL] Normotensive, regular rhythm, strong peripheral pulses, CRT < 2 sec',
-    '[EMERGENCY] Hypertensive BP >= 180/110 mmHg, regular rhythm',
-    '[EMERGENCY] Hypotensive BP < 90/60 mmHg (MAP < 65), tachycardic, cold clammy extremities',
-    '[EMERGENCY] Tachycardic, dry oral mucosa, sunken eyeballs, poor skin turgor',
+  final List<String> _circOptions = [
+    'Normotensive',
+    'Regular rhythm',
+    'Strong peripheral pulses, CRT < 2s',
+    'Tachycardic',
+    'Hypertensive (>= 180/110)',
+    'Hypotensive (SBP < 90 / MAP < 65)',
+    'Cold, clammy extremities',
   ];
 
-  final List<String> _disabilityPresets = [
-    '[NORMAL] GCS 15 (E4V5M6) | Pupils: 2-3mm EBRTL | No focal neuro deficit | RBS/CBG: ___ mg/dL',
-    '[EMERGENCY] Drowsy / Lethargic GCS ___ | Pupils: ___mm | Check NIHSS & CBG',
-    '[EMERGENCY] Unresponsive GCS ___ | Protect airway, STAT CBG & Cranial CT',
+  final List<String> _disabilityOptions = [
+    'GCS 15 (E4V5M6)',
+    'Pupils 2-3mm EBRTL',
+    'No focal neuro deficit',
+    'Drowsy / Lethargic',
+    'RBS/CBG checked',
   ];
 
-  final List<String> _o2Presets = [
-    '[NORMAL] Room Air (Administer O2 ONLY if SpO2 < 94%)',
-    '[NORMAL] O2 via Nasal Cannula at 2-4 LPM (Target SpO2 >= 94%)',
-    '[EMERGENCY] O2 via Face Mask at 6-10 LPM',
-    '[EMERGENCY] O2 via Non-Rebreather Mask (NRBM) at 10-15 LPM',
-    '[EMERGENCY] CPAP: FiO2 60%, PEEP 7 cmH2O (Titrate to SpO2 >= 94%)',
-    '[EMERGENCY] BiPAP: IPAP 12 / EPAP 6 cmH2O, FiO2 ___%',
-    '[EMERGENCY] Hook to Mechanical Ventilator (AC/VC Mode)',
+  final List<String> _o2Options = [
+    'Room Air (O2 ONLY if SpO2 < 94%)',
+    'O2 via Nasal Cannula 2-4 LPM',
+    'O2 via Face Mask 6-10 LPM',
+    'O2 via NRBM 10-15 LPM',
+    'CPAP (FiO2 60%, PEEP 7 cmH2O)',
+    'BiPAP (IPAP 12 / EPAP 6)',
+    'Mechanical Ventilator (AC/VC)',
   ];
 
-  final List<String> _monitoringPresets = [
-    '[EMERGENCY] Q15 min + Hook to Cardiac Monitor + Pulse Oximetry',
-    '[EMERGENCY] Q30 min until stable, then Q1 hr',
-    '[NORMAL] Q1 hr Vital Signs + Strict Hourly I&O',
-    '[NORMAL] Q4 hrs Vital Signs + I&O Qshift',
+  final List<String> _monitoringOptions = [
+    'Hook to Cardiac Monitor',
+    'Continuous Pulse Oximetry',
+    'Vitals Q15 min',
+    'Vitals Q30 min',
+    'Vitals Q1 hr',
+    'Vitals Q4 hrs',
+    'Strict Hourly I&O',
+    'I&O Qshift',
+  ];
+
+  final List<String> _dietOptions = [
+    'NPO',
+    'NPO except medications',
+    'DAT (Diet as Tolerated)',
+    'Low Salt, Low Fat Diet',
+    'Soft / Non-irritating Diet',
+    'Diabetic Diet',
+  ];
+
+  final List<String> _activityOptions = [
+    'Complete bed rest without BRP',
+    'Bed rest with bathroom privileges',
+    'Moderate high back rest (30-45 deg)',
+    'Fall precautions',
   ];
 
   final List<String> _availableLabs = [
@@ -128,15 +159,15 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
     _isEmergency = o?.isEmergency ?? true;
     _titleCtrl = TextEditingController(text: o?.title ?? '');
     _airwayCtrl = TextEditingController(
-        text: o?.primarySurvey['airway'] ?? _airwayPresets.first);
+        text: o?.primarySurvey['airway'] ?? 'Patent, self-maintained, No stridor or secretions');
     _breathingCtrl = TextEditingController(
-        text: o?.primarySurvey['breathing'] ?? _breathingPresets.first);
+        text: o?.primarySurvey['breathing'] ?? 'Symmetrical chest expansion, Clear breath sounds, SpO2 >= 95% on Room Air');
     _circCtrl = TextEditingController(
-        text: o?.primarySurvey['circulation'] ?? _circPresets.first);
+        text: o?.primarySurvey['circulation'] ?? 'Normotensive, Regular rhythm, Strong peripheral pulses, CRT < 2s');
     _disabilityCtrl = TextEditingController(
-        text: o?.primarySurvey['disability'] ?? _disabilityPresets.first);
+        text: o?.primarySurvey['disability'] ?? 'GCS 15 (E4V5M6), Pupils 2-3mm EBRTL, No focal neuro deficit');
     _exposureCtrl = TextEditingController(
-        text: o?.primarySurvey['exposure'] ?? '[NORMAL] No acute trauma or active bleeding noted');
+        text: o?.primarySurvey['exposure'] ?? 'No acute trauma or active bleeding noted');
     _sympCtrl = TextEditingController(text: o?.secondarySurvey['symptoms'] ?? '');
     _allergyCtrl = TextEditingController(text: o?.secondarySurvey['allergies'] ?? 'NKDA');
     _medsHistCtrl = TextEditingController(text: o?.secondarySurvey['medications'] ?? '');
@@ -150,13 +181,13 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
     _dispositionCtrl = TextEditingController(
         text: o?.admission['disposition'] ?? 'ER / Ward / ICU');
     _dietCtrl = TextEditingController(
-        text: o?.admission['diet'] ?? 'NPO / Diet as tolerated');
+        text: o?.admission['diet'] ?? 'DAT (Diet as Tolerated)');
     _activityCtrl = TextEditingController(
         text: o?.admission['activity'] ?? 'Bed rest with bathroom privileges');
     _o2Ctrl = TextEditingController(
-        text: o?.nursing['o2_support'] ?? _o2Presets[1]);
+        text: o?.nursing['o2_support'] ?? 'Room Air (O2 ONLY if SpO2 < 94%)');
     _vitalsCtrl = TextEditingController(
-        text: o?.nursing['vitals'] ?? _monitoringPresets[2]);
+        text: o?.nursing['vitals'] ?? 'Vitals Q1 hr, I&O Qshift');
     _ivCtrl = TextEditingController(
         text: (o?.ivFluids ?? ['Line 1: 1L PNSS to run at 120 cc/hr x 3 cycles'])
             .join('\n'));
@@ -184,6 +215,18 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
     if (mounted) setState(() => _refMeds = list);
   }
 
+  void _addCustomLab() {
+    final lab = _manualLabCtrl.text.trim();
+    if (lab.isEmpty) return;
+    setState(() {
+      if (!_availableLabs.contains(lab)) {
+        _availableLabs.add(lab);
+      }
+      _selectedLabs.add(lab);
+      _manualLabCtrl.clear();
+    });
+  }
+
   void _appendLineToController(TextEditingController ctrl, String line) {
     setState(() {
       final current = ctrl.text.trim();
@@ -195,9 +238,9 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
     final text = _quickFreeTypeCtrl.text.trim();
     if (text.isEmpty) return;
 
-    if (_quickTargetSection == 'EMERGENCY / STAT Meds') {
+    if (_quickTargetSection == 'STAT Medications') {
       _appendLineToController(_statMedsCtrl, text);
-    } else if (_quickTargetSection == 'NORMAL / Maintenance Meds') {
+    } else if (_quickTargetSection == 'Maintenance Medications') {
       _appendLineToController(_maintMedsCtrl, text);
     } else if (_quickTargetSection == 'IV Fluids') {
       _appendLineToController(_ivCtrl, text);
@@ -275,46 +318,40 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Assessment & Doctor's Order"),
+        title: const Text("Assessment & Doctor's Order Builder"),
         actions: [
           FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: ClinicalColors.normalGreen,
-              foregroundColor: ClinicalColors.pureWhite,
+              foregroundColor: Colors.white,
             ),
             onPressed: _save,
-            icon: const Icon(Icons.save),
-            label: const Text('Save & Use'),
+            icon: const Icon(Icons.check, size: 18),
+            label: const Text('Apply to Chart'),
           ),
           const SizedBox(width: 10),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         children: [
           TextField(
             controller: _titleCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Template / Case Title',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Template / Case Title'),
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text('Acuity Classification: ',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text('Acuity: ', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('EMERGENCY (Red)'),
-                selectedColor: ClinicalColors.emergencyRed.withOpacity(0.25),
+                label: const Text('Emergency'),
                 selected: _isEmergency,
                 onSelected: (_) => setState(() => _isEmergency = true),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: const Text('NORMAL / ROUTINE (Green)'),
-                selectedColor: ClinicalColors.normalGreen.withOpacity(0.25),
+                label: const Text('Routine / Ward'),
                 selected: !_isEmergency,
                 onSelected: (_) => setState(() => _isEmergency = false),
               ),
@@ -323,38 +360,37 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
           const SizedBox(height: 12),
 
           _SectionCard(
-            title: '1. PRIMARY SURVEY (ABCDE) — Green = Normal | Red = Emergency',
+            title: '1. PRIMARY SURVEY (ABCDE) — Tick Checkboxes or Type Custom',
             accent: ClinicalColors.normalGreen,
             children: [
-              _DropdownWithTextField(
-                label: 'A — Airway Assessment',
-                presets: _airwayPresets,
+              _CheckboxGroupWithTextField(
+                label: 'A — Airway',
+                options: _airwayOptions,
                 controller: _airwayCtrl,
               ),
-              const SizedBox(height: 8),
-              _DropdownWithTextField(
-                label: 'B — Breathing & Oxygenation',
-                presets: _breathingPresets,
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'B — Breathing',
+                options: _breathingOptions,
                 controller: _breathingCtrl,
               ),
-              const SizedBox(height: 8),
-              _DropdownWithTextField(
-                label: 'C — Circulation & Perfusion',
-                presets: _circPresets,
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'C — Circulation',
+                options: _circOptions,
                 controller: _circCtrl,
               ),
-              const SizedBox(height: 8),
-              _DropdownWithTextField(
-                label: 'D — Disability (GCS, Pupils, RBS/CBG)',
-                presets: _disabilityPresets,
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'D — Disability (GCS, Pupils, CBG)',
+                options: _disabilityOptions,
                 controller: _disabilityCtrl,
               ),
-              const SizedBox(height: 8),
+              const Divider(height: 18),
               TextField(
                 controller: _exposureCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'E — Exposure & Focused Physical Exam (Free Type)',
-                  border: OutlineInputBorder(),
+                  labelText: 'E — Exposure & Focused Physical Exam',
                   isDense: true,
                 ),
               ),
@@ -362,14 +398,13 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
           ),
 
           _SectionCard(
-            title: '2. SECONDARY SURVEY (SAMPLE) & WORKING IMPRESSION',
+            title: '2. SECONDARY SURVEY (SAMPLE) & IMPRESSION',
             accent: ClinicalColors.normalGreen,
             children: [
               TextField(
                 controller: _impressionCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Working Impression / Diagnosis',
-                  border: OutlineInputBorder(),
                   isDense: true,
                 ),
               ),
@@ -377,25 +412,29 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
               TextField(
                   controller: _sympCtrl,
                   decoration: const InputDecoration(labelText: 'S — Chief Complaint & Symptoms')),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                       child: TextField(
                           controller: _allergyCtrl,
-                          decoration: const InputDecoration(labelText: 'A — Allergies (Safety Checked)'))),
+                          decoration: const InputDecoration(labelText: 'A — Allergies'))),
                   const SizedBox(width: 8),
                   Expanded(
                       child: TextField(
                           controller: _lastMealCtrl,
-                          decoration: const InputDecoration(labelText: 'L — Last Meal / Intake'))),
+                          decoration: const InputDecoration(labelText: 'L — Last Meal'))),
                 ],
               ),
+              const SizedBox(height: 8),
               TextField(
                   controller: _medsHistCtrl,
                   decoration: const InputDecoration(labelText: 'M — Home Medications')),
+              const SizedBox(height: 8),
               TextField(
                   controller: _pmhCtrl,
-                  decoration: const InputDecoration(labelText: 'P — Past Medical History / Comorbidities')),
+                  decoration: const InputDecoration(labelText: 'P — Past Medical History')),
+              const SizedBox(height: 8),
               TextField(
                   controller: _eventsCtrl,
                   decoration: const InputDecoration(labelText: 'E — Events Leading to ER Visit')),
@@ -403,166 +442,78 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
           ),
 
           _SectionCard(
-            title: '3. O2 SUPPORT, MONITORING & ADMISSION DROPDOWNS',
+            title: '3. O2 SUPPORT, MONITORING, DIET & ACTIVITY CHECKBOXES',
             accent: ClinicalColors.normalGreen,
             children: [
-              _DropdownWithTextField(
-                label: 'O2 Support Dropdown / Custom',
-                presets: _o2Presets,
+              _CheckboxGroupWithTextField(
+                label: 'O2 Support',
+                options: _o2Options,
                 controller: _o2Ctrl,
               ),
-              const SizedBox(height: 8),
-              _DropdownWithTextField(
-                label: 'Vitals & Monitoring Dropdown / Custom',
-                presets: _monitoringPresets,
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'Vitals & I&O Monitoring',
+                options: _monitoringOptions,
                 controller: _vitalsCtrl,
               ),
-              const SizedBox(height: 8),
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'Diet',
+                options: _dietOptions,
+                controller: _dietCtrl,
+              ),
+              const Divider(height: 18),
+              _CheckboxGroupWithTextField(
+                label: 'Activity',
+                options: _activityOptions,
+                controller: _activityCtrl,
+              ),
+              const Divider(height: 18),
               TextField(
                   controller: _serviceCtrl,
                   decoration: const InputDecoration(labelText: 'Admitting Service')),
+              const SizedBox(height: 8),
               TextField(
                   controller: _dispositionCtrl,
                   decoration: const InputDecoration(labelText: 'Room / Disposition')),
-              TextField(
-                  controller: _dietCtrl,
-                  decoration: const InputDecoration(labelText: 'Diet')),
-              TextField(
-                  controller: _activityCtrl,
-                  decoration: const InputDecoration(labelText: 'Activity')),
             ],
           ),
 
           _SectionCard(
-            title: '4. EMERGENCY STAT MEDS (RED) & NORMAL MAINTENANCE (GREEN)',
-            accent: ClinicalColors.emergencyRed,
+            title: '4. LABORATORY & IMAGING (Checkboxes + Manual Add)',
+            accent: ClinicalColors.normalGreen,
             children: [
-              if (_refMeds.isNotEmpty)
-                DropdownButtonFormField<CustomMedication>(
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Insert Reference-Verified Medication / Drip',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                  items: _refMeds
-                      .map((m) => DropdownMenuItem(
-                            value: m,
-                            child: Text(
-                              '${m.isEmergency ? "[EMERGENCY]" : "[NORMAL]"} ${m.genericName} (${m.brandName})',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: m.isEmergency
-                                    ? ClinicalColors.emergencyRed
-                                    : ClinicalColors.normalGreen,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ))
-                      .toList(),
-                  onChanged: (med) {
-                    if (med == null) return;
-                    final line =
-                        '${med.genericName} (${med.brandName}): ${med.notes}';
-                    if (med.isEmergency || med.route == 'Continuous Drip') {
-                      _appendLineToController(_statMedsCtrl, line);
-                    } else {
-                      _appendLineToController(_maintMedsCtrl, line);
-                    }
-                  },
-                ),
-              const SizedBox(height: 10),
-
               Row(
                 children: [
                   Expanded(
-                    flex: 3,
                     child: TextField(
-                      controller: _quickFreeTypeCtrl,
+                      controller: _manualLabCtrl,
                       decoration: const InputDecoration(
-                        labelText: 'Free-Type Order Line...',
-                        hintText: 'e.g., Omeprazole 40 mg IV NOW',
-                        border: OutlineInputBorder(),
+                        labelText: 'Add Custom Lab / Imaging',
+                        hintText: 'e.g., Serum Lipase, 2D-Echo with Doppler',
                         isDense: true,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    flex: 2,
-                    child: DropdownButtonFormField<String>(
-                      value: _quickTargetSection,
-                      isDense: true,
-                      decoration: const InputDecoration(border: OutlineInputBorder()),
-                      items: [
-                        'EMERGENCY / STAT Meds',
-                        'NORMAL / Maintenance Meds',
-                        'IV Fluids',
-                        'Special Orders',
-                      ]
-                          .map((s) => DropdownMenuItem(
-                              value: s,
-                              child: Text(s, style: const TextStyle(fontSize: 11))))
-                          .toList(),
-                      onChanged: (v) =>
-                          setState(() => _quickTargetSection = v ?? 'EMERGENCY / STAT Meds'),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: ClinicalColors.emergencyRed,
-                      foregroundColor: ClinicalColors.pureWhite,
+                      backgroundColor: ClinicalColors.normalGreen,
+                      foregroundColor: Colors.white,
                     ),
-                    onPressed: _insertFreeTypedOrder,
+                    onPressed: _addCustomLab,
                     child: const Text('+ Add'),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-
-              TextField(
-                controller: _statMedsCtrl,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'EMERGENCY / STAT Medications (Red)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
               const SizedBox(height: 8),
-              TextField(
-                controller: _ivCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'IV Fluids',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _maintMedsCtrl,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'NORMAL / Maintenance Medications (Green)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-
-          _SectionCard(
-            title: '5. LABORATORY & IMAGING CHECKLIST',
-            accent: ClinicalColors.normalGreen,
-            children: [
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
-                children: _availableLabs.map((lab) {
+                children: {..._availableLabs, ..._selectedLabs}.map((lab) {
                   final active = _selectedLabs.contains(lab);
                   return FilterChip(
                     label: Text(lab, style: const TextStyle(fontSize: 11.5)),
-                    selectedColor: ClinicalColors.normalGreen.withOpacity(0.22),
                     selected: active,
                     onSelected: (val) {
                       setState(() {
@@ -580,19 +531,108 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
           ),
 
           _SectionCard(
-            title: '6. EMERGENCY WOF ALERTS & REFERRALS (RED)',
+            title: '5. MEDICATIONS & IV FLUIDS',
             accent: ClinicalColors.emergencyRed,
+            children: [
+              if (_refMeds.isNotEmpty)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: _refMeds.map((med) {
+                    return ActionChip(
+                      label: Text('+ ${med.genericName}',
+                          style: const TextStyle(fontSize: 11.5)),
+                      onPressed: () {
+                        final line =
+                            '${med.genericName} (${med.brandName}): ${med.notes}';
+                        if (med.isEmergency || med.route == 'Continuous Drip') {
+                          _appendLineToController(_statMedsCtrl, line);
+                        } else {
+                          _appendLineToController(_maintMedsCtrl, line);
+                        }
+                      },
+                    );
+                  }).toList(),
+                ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: TextField(
+                      controller: _quickFreeTypeCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Free-Type Order Line...',
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 2,
+                    child: DropdownButtonFormField<String>(
+                      value: _quickTargetSection,
+                      isDense: true,
+                      items: [
+                        'STAT Medications',
+                        'Maintenance Medications',
+                        'IV Fluids',
+                        'Special Orders',
+                      ]
+                          .map((s) => DropdownMenuItem(
+                              value: s,
+                              child: Text(s, style: const TextStyle(fontSize: 11))))
+                          .toList(),
+                      onChanged: (v) =>
+                          setState(() => _quickTargetSection = v ?? 'STAT Medications'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton(
+                    onPressed: _insertFreeTypedOrder,
+                    child: const Text('+ Add'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _statMedsCtrl,
+                maxLines: 4,
+                decoration: const InputDecoration(labelText: 'STAT Medications'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _ivCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'IV Fluids'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _maintMedsCtrl,
+                maxLines: 4,
+                decoration: const InputDecoration(labelText: 'Maintenance / PRN Medications'),
+              ),
+            ],
+          ),
+
+          _SectionCard(
+            title: '6. SPECIAL ORDERS',
+            accent: ClinicalColors.inkPrimary,
             children: [
               TextField(
                 controller: _specialCtrl,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Special Orders'),
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Special Orders (Free Type)',
+                ),
               ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _wofCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Watch Out For (WOF - Emergency Triggers)'),
+                decoration: const InputDecoration(labelText: 'Watch Out For (WOF)'),
               ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _referCtrl,
                 decoration: const InputDecoration(labelText: 'Referrals'),
@@ -605,56 +645,77 @@ class _ManualOrderBuilderScreenState extends State<ManualOrderBuilderScreen> {
   }
 }
 
-class _DropdownWithTextField extends StatelessWidget {
+/// Interactive multi-select checkbox group that automatically syncs checked items
+/// into an editable text field so the physician can combine options + type custom values.
+class _CheckboxGroupWithTextField extends StatefulWidget {
   final String label;
-  final List<String> presets;
+  final List<String> options;
   final TextEditingController controller;
 
-  const _DropdownWithTextField({
+  const _CheckboxGroupWithTextField({
     required this.label,
-    required this.presets,
+    required this.options,
     required this.controller,
   });
 
   @override
+  State<_CheckboxGroupWithTextField> createState() =>
+      _CheckboxGroupWithTextFieldState();
+}
+
+class _CheckboxGroupWithTextFieldState
+    extends State<_CheckboxGroupWithTextField> {
+  void _toggleOption(String option, bool checked) {
+    final parts = widget.controller.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    if (checked) {
+      if (!parts.any((p) => p.toLowerCase() == option.toLowerCase())) {
+        parts.add(option);
+      }
+    } else {
+      parts.removeWhere((p) => p.toLowerCase() == option.toLowerCase());
+    }
+
+    setState(() {
+      widget.controller.text = parts.join(', ');
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final currentTextLower = widget.controller.text.toLowerCase();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: '$label (Quick Select)',
-            border: const OutlineInputBorder(),
-            isDense: true,
-          ),
-          items: presets
-              .map((p) => DropdownMenuItem(
-                    value: p,
-                    child: Text(
-                      p,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: p.startsWith('[EMERGENCY]')
-                            ? ClinicalColors.emergencyRed
-                            : ClinicalColors.normalGreen,
-                      ),
-                    ),
-                  ))
-              .toList(),
-          onChanged: (val) {
-            if (val != null) controller.text = val;
-          },
+        Text(widget.label,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: widget.options.map((opt) {
+            final isChecked = currentTextLower.contains(opt.toLowerCase());
+            return FilterChip(
+              label: Text(opt, style: const TextStyle(fontSize: 11.5)),
+              selected: isChecked,
+              checkmarkColor: ClinicalColors.normalGreen,
+              selectedColor: ClinicalColors.normalGreen.withOpacity(0.14),
+              onSelected: (val) => _toggleOption(opt, val),
+            );
+          }).toList(),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         TextField(
-          controller: controller,
+          controller: widget.controller,
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            hintText: 'Or type custom $label...',
+            hintText: 'Selected items appear here — edit or add specifics...',
             isDense: true,
-            border: const OutlineInputBorder(),
           ),
         ),
       ],
@@ -677,19 +738,32 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: accent, width: 1.5),
-      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 12.5, color: accent)),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(title,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          color: accent)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             ...children,
           ],
         ),

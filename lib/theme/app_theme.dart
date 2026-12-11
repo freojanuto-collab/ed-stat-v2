@@ -1,43 +1,68 @@
 import 'package:flutter/material.dart';
 
 class ClinicalColors {
-  // Strict 4-Color Clinical Palette: Black, White, Red (Emergency), Green (Normal)
-  static const Color emergencyRed = Color(0xFFDC2626);
-  static const Color normalGreen = Color(0xFF16A34A);
+  // Minimalist, Eye-Friendly Clinical Palette (Soft Paper & Slate + Muted Semantic Accents)
+  static const Color emergencyRed = Color(0xFFB91C1C); // Muted clinical crimson
+  static const Color normalGreen = Color(0xFF15803D);  // Muted clinical forest green
 
-  static const Color pureBlack = Color(0xFF0A0A0A);
-  static const Color darkSurface = Color(0xFF141414);
-  static const Color darkBorder = Color(0xFF262626);
+  static const Color inkPrimary = Color(0xFF1E293B);   // Soft charcoal ink
+  static const Color inkSecondary = Color(0xFF64748B); // Muted slate secondary text
 
-  static const Color pureWhite = Color(0xFFFFFFFF);
-  static const Color lightSurface = Color(0xFFF8FAFC);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color paperBg = Color(0xFFF7F7F5);      // Warm off-white paper canvas
+  static const Color cardWhite = Color(0xFFFFFFFF);    // Clean surface card
+  static const Color subtleBorder = Color(0xFFE2E8F0); // Hairline border
+
+  // Night-Shift Dark Mode (Low-glare warm charcoal)
+  static const Color nightBg = Color(0xFF121417);
+  static const Color nightCard = Color(0xFF1B1E23);
+  static const Color nightBorder = Color(0xFF2C313A);
 }
 
 class AppTheme {
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: ClinicalColors.lightSurface,
+    scaffoldBackgroundColor: ClinicalColors.paperBg,
     colorScheme: const ColorScheme.light(
-      primary: ClinicalColors.emergencyRed,
+      primary: ClinicalColors.inkPrimary,
       secondary: ClinicalColors.normalGreen,
-      surface: ClinicalColors.pureWhite,
-      onSurface: ClinicalColors.pureBlack,
-      onPrimary: ClinicalColors.pureWhite,
-      onSecondary: ClinicalColors.pureWhite,
+      error: ClinicalColors.emergencyRed,
+      surface: ClinicalColors.cardWhite,
+      onSurface: ClinicalColors.inkPrimary,
+      onPrimary: Colors.white,
+    ),
+    textTheme: const TextTheme(
+      titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: ClinicalColors.inkPrimary),
+      titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ClinicalColors.inkPrimary),
+      bodyMedium: TextStyle(fontSize: 13.5, height: 1.45, color: ClinicalColors.inkPrimary),
+      bodySmall: TextStyle(fontSize: 12, height: 1.4, color: ClinicalColors.inkSecondary),
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: ClinicalColors.pureBlack,
-      foregroundColor: ClinicalColors.pureWhite,
+      backgroundColor: ClinicalColors.cardWhite,
+      foregroundColor: ClinicalColors.inkPrimary,
       elevation: 0,
+      scrolledUnderElevation: 1,
+      surfaceTintColor: Colors.transparent,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: ClinicalColors.paperBg,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: ClinicalColors.subtleBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: ClinicalColors.subtleBorder),
+      ),
     ),
     cardTheme: CardThemeData(
-      color: ClinicalColors.pureWhite,
+      color: ClinicalColors.cardWhite,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: ClinicalColors.lightBorder, width: 1.2),
+        side: const BorderSide(color: ClinicalColors.subtleBorder, width: 1),
       ),
     ),
   );
@@ -45,26 +70,46 @@ class AppTheme {
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: ClinicalColors.pureBlack,
+    scaffoldBackgroundColor: ClinicalColors.nightBg,
     colorScheme: const ColorScheme.dark(
-      primary: ClinicalColors.emergencyRed,
-      secondary: ClinicalColors.normalGreen,
-      surface: ClinicalColors.darkSurface,
-      onSurface: ClinicalColors.pureWhite,
-      onPrimary: ClinicalColors.pureWhite,
-      onSecondary: ClinicalColors.pureWhite,
+      primary: Color(0xFFE2E8F0),
+      secondary: Color(0xFF4ADE80),
+      error: Color(0xFFF87171),
+      surface: ClinicalColors.nightCard,
+      onSurface: Color(0xFFF1F5F9),
+      onPrimary: ClinicalColors.nightBg,
+    ),
+    textTheme: const TextTheme(
+      titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: Color(0xFFF1F5F9)),
+      titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFF1F5F9)),
+      bodyMedium: TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFFE2E8F0)),
+      bodySmall: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF94A3B8)),
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: ClinicalColors.darkSurface,
-      foregroundColor: ClinicalColors.pureWhite,
+      backgroundColor: ClinicalColors.nightCard,
+      foregroundColor: Color(0xFFF1F5F9),
       elevation: 0,
+      surfaceTintColor: Colors.transparent,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: ClinicalColors.nightBg,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: ClinicalColors.nightBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: ClinicalColors.nightBorder),
+      ),
     ),
     cardTheme: CardThemeData(
-      color: ClinicalColors.darkSurface,
+      color: ClinicalColors.nightCard,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: ClinicalColors.darkBorder, width: 1.2),
+        side: const BorderSide(color: ClinicalColors.nightBorder, width: 1),
       ),
     ),
   );

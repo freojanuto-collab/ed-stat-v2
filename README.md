@@ -1,9 +1,8 @@
-# ED-STAT (v2.0.0) — High-Contrast Clinical Edition
-**Black, White, Red (Emergency) & Green (Normal / Routine)**
+# ED-STAT (v3.2.0) — Minimalist Clinical Edition
+**One-Tap Checkbox Clinical Assessment, Per-Patient Chart Registry, Dosing & PDF Reference Vault**
 
-## Design & Clinical Architecture
-- **Strict 4-Color Clinical System**:
-  - **Red (`#DC2626`) — Emergency / STAT / Critical**: Emergency resuscitation templates, STAT loading doses, high-alert vasopressor/infusion drips, red-flag WOF alerts, and critical safety warnings.
-  - **Green (`#16A34A`) — Normal / Routine / Maintenance**: Normal/stable physical exam findings, routine ward orders, maintenance medications, Holliday-Segar maintenance fluids, and safe/verified status indicators.
-  - **Black (`#0A0A0A` / `#141414`) & White (`#FFFFFF` / `#F8FAFC`)**: High-contrast clinical typography and glare-free surfaces with instant Light / Night-Shift Dark Mode toggle.
-- **Zero-Bloat Cross-Platform Architecture**: Clean dependency graph engineered to compile smoothly on both **Android (`.apk`)** and **Windows (`.exe`)** with zero native NDK/CMake conflicts.
+## Updates in v3.2.0
+- **Interactive Checkboxes + Live Free-Typing**: Replaced dropdown menus across Primary Survey (ABCDE), Oxygen Support, Vitals Monitoring, and Diet/Activity with one-tap multi-select checkboxes paired with editable text boxes.
+- **Clean Free-Type `SPECIAL ORDERS` Section**: Unrestricted free-typing box on both Active Patient and Order Builder.
+- **Edit & Delete Controls on Diagnosis Orders**: Edit or remove any diagnosis order template or saved patient chart.
+- **Full-Screen A4 Two-Column PDF Preview**: Mandatory preview with automated safety & contraindication check before printing.

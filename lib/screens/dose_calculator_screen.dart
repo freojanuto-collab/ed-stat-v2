@@ -81,21 +81,17 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                 TextField(
                     controller: genericCtrl,
                     decoration: const InputDecoration(labelText: 'Generic Name')),
+                const SizedBox(height: 8),
                 TextField(
                     controller: brandCtrl,
                     decoration: const InputDecoration(labelText: 'Brand / Mix')),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    isEmergency ? 'EMERGENCY / STAT Med (Red)' : 'NORMAL / Routine Med (Green)',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: isEmergency ? ClinicalColors.emergencyRed : ClinicalColors.normalGreen,
-                    ),
+                    isEmergency ? 'STAT / Emergency Med' : 'Routine / Maintenance Med',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                   value: isEmergency,
-                  activeColor: ClinicalColors.emergencyRed,
                   onChanged: (v) => setDialogState(() => isEmergency = v),
                 ),
                 DropdownButtonFormField<String>(
@@ -106,6 +102,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                   onChanged: (v) => ageGroup = v ?? 'Pediatric',
                   decoration: const InputDecoration(labelText: 'Population'),
                 ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: route,
                   items: [
@@ -118,6 +115,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                   onChanged: (v) => route = v ?? 'Syrup/Suspension',
                   decoration: const InputDecoration(labelText: 'Form / Route'),
                 ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -139,6 +137,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -158,6 +157,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -177,16 +177,19 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: maxMgCtrl,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Max Daily mg'),
                 ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: contraCtrl,
                   decoration: const InputDecoration(
                       labelText: 'Contraindications (comma-separated)'),
                 ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: refNotesCtrl,
                   decoration: const InputDecoration(
@@ -199,10 +202,6 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
             TextButton(
                 onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: ClinicalColors.normalGreen,
-                foregroundColor: ClinicalColors.pureWhite,
-              ),
               onPressed: () async {
                 if (genericCtrl.text.trim().isEmpty) return;
                 final med = CustomMedication(
@@ -263,8 +262,6 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: ClinicalColors.normalGreen,
-        foregroundColor: ClinicalColors.pureWhite,
         onPressed: _showAddMedDialog,
         icon: const Icon(Icons.add),
         label: const Text('Add Medication'),
@@ -274,7 +271,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: ClinicalColors.normalGreen, width: 1.5)),
+              border: Border(bottom: BorderSide(color: ClinicalColors.subtleBorder)),
             ),
             child: Row(
               children: [
@@ -286,7 +283,6 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                     onChanged: (_) => setState(() {}),
                     decoration: const InputDecoration(
                       labelText: 'Weight (kg)',
-                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -294,23 +290,24 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: ClinicalColors.normalGreen.withOpacity(0.12),
+                      color: ClinicalColors.normalGreen.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: ClinicalColors.normalGreen),
+                      border: Border.all(
+                          color: ClinicalColors.normalGreen.withOpacity(0.4)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('NORMAL Maint (4-2-1): ${maintCcHr.toStringAsFixed(1)} cc/hr',
+                        Text('4-2-1 Maintenance: ${maintCcHr.toStringAsFixed(1)} cc/hr',
                             style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
                                 color: ClinicalColors.normalGreen)),
                         Text(
                           '24h Total: ${(maintCcHr * 24).toInt()} mL/day | Bolus (10 mL/kg): ${(_weightKg * 10).toInt()} cc',
-                          style: const TextStyle(fontSize: 11),
+                          style: const TextStyle(fontSize: 11.5),
                         ),
                       ],
                     ),
@@ -322,25 +319,20 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
 
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               children: [
                 Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(
-                        color: ClinicalColors.emergencyRed,
-                        width: 1.5),
-                  ),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('EMERGENCY CONTINUOUS IV DRIP CALCULATOR (cc/hr)',
+                        const Text('CONTINUOUS IV DRIP CALCULATOR (cc/hr)',
                             style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
                                 color: ClinicalColors.emergencyRed)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
@@ -367,7 +359,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Row(
                           children: [
                             Expanded(
@@ -456,9 +448,8 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: ClinicalColors.emergencyRed
-                                .withOpacity(0.1),
+                                .withOpacity(0.07),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: ClinicalColors.emergencyRed),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -469,8 +460,8 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                                   Text(
                                     '${dripRes.rateCcPerHour.toStringAsFixed(1)} cc/hr',
                                     style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
                                       color: ClinicalColors.emergencyRed,
                                     ),
                                   ),
@@ -483,7 +474,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                               FilledButton.icon(
                                 style: FilledButton.styleFrom(
                                   backgroundColor: ClinicalColors.emergencyRed,
-                                  foregroundColor: ClinicalColors.pureWhite,
+                                  foregroundColor: Colors.white,
                                 ),
                                 onPressed: () => widget.onInsertOrderLine(
                                     dripRes.formattedOrderLine,
@@ -535,12 +526,8 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: accentColor, width: 1.3),
-                      ),
                       child: Padding(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -550,22 +537,20 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                                 Expanded(
                                   child: Text('${med.genericName} (${med.brandName})',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15)),
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14.5)),
                                 ),
-                                Chip(
-                                  label: Text(
-                                    med.isEmergency ? 'EMERGENCY' : 'NORMAL',
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: accentColor,
-                                    ),
+                                Text(
+                                  med.ageGroup,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: accentColor,
                                   ),
-                                  visualDensity: VisualDensity.compact,
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               '${med.doseValue} ${med.doseUnit} • Stock: ${med.stockMg} mg / ${med.stockMl.toInt()} mL (${med.route})',
                               style: const TextStyle(fontSize: 12),
@@ -590,9 +575,8 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: accentColor.withOpacity(0.1),
+                                color: accentColor.withOpacity(0.07),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: accentColor),
                               ),
                               child: Row(
                                 mainAxisAlignment:
@@ -606,16 +590,14 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                                         Text(
                                           'Give ${calc.volumeMlPerDose.toStringAsFixed(1)} mL (${calc.singleDoseMg.toStringAsFixed(1)} mg)',
                                           style: TextStyle(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w900,
+                                            fontSize: 16.5,
+                                            fontWeight: FontWeight.w800,
                                             color: accentColor,
                                           ),
                                         ),
                                         Text(
                                           'Frequency: ${med.frequency}${calc.exceedsAdultMax ? " (Capped at Adult Max)" : ""}',
-                                          style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600),
+                                          style: const TextStyle(fontSize: 12),
                                         ),
                                       ],
                                     ),
@@ -623,7 +605,7 @@ class _DoseCalculatorScreenState extends State<DoseCalculatorScreen> {
                                   FilledButton(
                                     style: FilledButton.styleFrom(
                                       backgroundColor: accentColor,
-                                      foregroundColor: ClinicalColors.pureWhite,
+                                      foregroundColor: Colors.white,
                                     ),
                                     onPressed: () => widget.onInsertOrderLine(
                                         calc.formattedOrderLine,

@@ -31,7 +31,7 @@ class ClinicalSafetyService {
     if (allOrdersText.contains('{weight*') && (weightKg == null || weightKg <= 0)) {
       alerts.add(SafetyAlert(
         isEmergencyCritical: true,
-        title: 'EMERGENCY: Patient Weight (kg) Missing',
+        title: 'Patient Weight (kg) Missing',
         detail:
             'Weight-based medications/fluids are present ({WEIGHT}). Enter patient weight in kg to compute exact doses.',
       ));
@@ -41,7 +41,7 @@ class ClinicalSafetyService {
       if (allOrdersText.contains('2 g') || allOrdersText.contains('320 mg') || allOrdersText.contains('40 mg iv')) {
         alerts.add(SafetyAlert(
           isEmergencyCritical: true,
-          title: 'EMERGENCY: Adult Fixed Dose in Pediatric/Low-Weight Patient (${weightKg} kg)',
+          title: 'Adult Fixed Dose in Pediatric/Low-Weight Patient (${weightKg} kg)',
           detail:
               'Verify fixed adult doses (Ceftriaxone 2g, Furosemide 40mg, Aspirin 320mg) against pediatric mg/kg limits.',
         ));
@@ -55,7 +55,7 @@ class ClinicalSafetyService {
           impressionLower.contains('inferior')) {
         alerts.add(SafetyAlert(
           isEmergencyCritical: true,
-          title: 'EMERGENCY: Nitrate / ISDN Preload Warning',
+          title: 'Nitrate / ISDN Preload Warning',
           detail:
               'ISDN / Nitroglycerin ordered with Inferior/RV MI or hypotension risk. Verify SBP >= 100 mmHg and rule out V4R elevation or PDE-5 inhibitor use.',
         ));
@@ -69,7 +69,7 @@ class ClinicalSafetyService {
           allOrdersText.contains('heparin')) {
         alerts.add(SafetyAlert(
           isEmergencyCritical: true,
-          title: 'EMERGENCY: Active Bleeding Contraindication',
+          title: 'Active Bleeding Contraindication',
           detail:
               'Antiplatelet, NSAID, or Anticoagulant detected in suspected GI Bleeding. Hold unless explicitly cleared.',
         ));
@@ -83,7 +83,7 @@ class ClinicalSafetyService {
           (allOrdersText.contains('ampicillin') || allOrdersText.contains('amoxicillin'))) {
         alerts.add(SafetyAlert(
           isEmergencyCritical: true,
-          title: 'EMERGENCY: Penicillin Allergy Conflict',
+          title: 'Penicillin Allergy Conflict',
           detail: 'Allergy history notes "$allergiesLower" while a penicillin antibiotic is ordered.',
         ));
       }
@@ -91,7 +91,7 @@ class ClinicalSafetyService {
           (allOrdersText.contains('aspirin') || allOrdersText.contains('ketorolac'))) {
         alerts.add(SafetyAlert(
           isEmergencyCritical: true,
-          title: 'EMERGENCY: NSAID / Aspirin Allergy Conflict',
+          title: 'NSAID / Aspirin Allergy Conflict',
           detail: 'Allergy history notes "$allergiesLower" while Aspirin or Ketorolac is ordered.',
         ));
       }
@@ -100,7 +100,7 @@ class ClinicalSafetyService {
     if (allOrdersText.contains('norepinephrine')) {
       alerts.add(SafetyAlert(
         isEmergencyCritical: true,
-        title: 'EMERGENCY: High-Alert Vasopressor (Norepinephrine)',
+        title: 'High-Alert Vasopressor (Norepinephrine)',
         detail:
             'Ensure intravascular volume resuscitation prior to/during infusion, verify 80 mcg/mL dilution, and use secure proximal large-bore IV or central line.',
       ));
